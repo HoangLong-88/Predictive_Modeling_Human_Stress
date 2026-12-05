@@ -1,0 +1,6 @@
+-r requirement.txt
+numpy==2.5.5
+scipy==1.18.1
+onnxruntime==1.23.2
+tokenizers==0.22.2
+threadpoolctl==3.8.0

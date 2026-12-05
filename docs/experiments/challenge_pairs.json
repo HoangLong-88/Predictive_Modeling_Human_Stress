@@ -1,0 +1,12 @@
+[
+  {"id":"negation-1","type":"contrast","cases":[[0,"The deadline hasn't changed. I'm not worried about missing it; everything is ready."],[1,"The deadline hasn't changed. I'm worried about missing it; I can hardly think about anything else."]]},
+  {"id":"negation-2","type":"contrast","cases":[[1,"I can't relax before tomorrow's call. I keep imagining how it could go wrong."],[0,"I can relax before tomorrow's call. It no longer worries me."]]},
+  {"id":"time-1","type":"contrast","cases":[[1,"The rent is due on Friday. I have no way to cover it and the thought is keeping me awake."],[0,"The rent was due last Friday. I was worried then, but it is paid and I feel at ease now."]]},
+  {"id":"time-2","type":"contrast","cases":[[0,"Last month I dreaded the exam. It's over now and I feel fine about it."],[1,"The exam is still ahead of me. I dread it so much that I can't concentrate on revising."]]},
+  {"id":"speaker-1","type":"contrast","cases":[[0,"My flatmate says she is overwhelmed by the bills. I feel calm and offered to organize the receipts."],[1,"I am overwhelmed by the bills. My flatmate offered to organize the receipts, but my hands are still shaking."]]},
+  {"id":"speaker-2","type":"contrast","cases":[[1,"I told my brother I was panicking before the interview. Even reading the invitation makes my heart race."],[0,"My brother told me he was panicking before the interview. I feel fine and offered him a lift."]]},
+  {"id":"implicit-1","type":"contrast","cases":[[0,"I put the unopened envelope on the desk. It's a routine receipt and I'll file it after dinner."],[1,"The envelope is still unopened. Every time I reach for it my stomach knots and I pull my hand back."]]},
+  {"id":"implicit-2","type":"contrast","cases":[[1,"It's three in the morning. I have counted the hours until my shift five times and still can't lie still."],[0,"It's three in the morning. I work the night shift and this is my usual break for tea."]]},
+  {"id":"typo-1","type":"invariance","cases":[[1,"I'm overwhelmed by the workload and can't switch off after hours."],[1,"I'm overwhelemed by the workload and can't switch off after hours."]]},
+  {"id":"typo-2","type":"invariance","cases":[[0,"The appointment went smoothly and I am relieved that everything is sorted."],[0,"The appointment went smothly and I am relieved that everything is sorted."]]}
+]

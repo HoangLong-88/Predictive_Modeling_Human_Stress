@@ -1,60 +1,65 @@
 # Still — stress-related text classification
 
-Local Flask demo using TF–IDF and a binary classifier. English Reddit training
-data does not establish clinical validity or reliability for other populations,
-languages, or short chat messages. Displayed probabilities are uncalibrated model
-estimates; they are not stress severity scores.
+Local Flask demo that labels an English passage **Stress** or **Non-stress** and shows which words influenced the prediction. The included model learned from English Reddit posts in Dreaddit. It gives each word a weight (TF–IDF) and uses logistic regression to predict the label. The displayed probability is the model’s raw estimate for that label. Clinical use and use in other languages have yet to be validated.
 
 ## Run
 
+From the project folder, run these commands in PowerShell. Create the Python 3.12 environment once.
+
 ```powershell
-.venv/Scripts/python.exe -m pip install -r requirement.txt
-.venv/Scripts/python.exe app.py
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirement.txt
+.\.venv\Scripts\python.exe app.py
 ```
 
-Open http://127.0.0.1:5000. This uses Flask's local development server.
+Open the [local demo](http://127.0.0.1:5000). Select the **Rent** example and click **Inspect language signals** to compare two passages about the same bill.
+
+On Linux or macOS, create the environment with `python3.12 -m venv .venv` and use `.venv/bin/python` for the remaining commands.
+
+**Frontend option (optional).** By default, the demo serves the classic T08 UI ([templates/index.html](templates/index.html)). An alternate redesign is saved in [templates/index_redesign.html](templates/index_redesign.html) and `static/redesign/`. Switch to it with `--ui redesign` (or set `STILL_UI=redesign`):
+
+```powershell
+.\.venv\Scripts\python.exe app.py --ui redesign
+```
+
+On Linux or macOS:
+
+```bash
+.venv/bin/python app.py --ui redesign
+```
 
 ## Reproduce training
 
-Official data: https://www.cs.columbia.edu/~eturcan/data/dreaddit.zip
-The downloaded archive is in `data/dreaddit.zip`.
+For a worked example in Vietnamese, start with the [Dreaddit solution notebook](notebooks/loi_giai_dreaddit.ipynb). It trains two classifiers, combines their scores, and traces a correct prediction and a mistake.
+
+**Flask model.** Save the official archive as `data/dreaddit.zip`. Retraining replaces `model/stress_model.joblib` and updates `model/metrics.json`. The original naive Bayes model is kept in `model/stress_model.original.joblib`. [Download Dreaddit](https://www.cs.columbia.edu/~eturcan/data/dreaddit.zip)
 
 ```powershell
-.venv/Scripts/python.exe train_model.py
-.venv/Scripts/python.exe -m unittest -v
+.\.venv\Scripts\python.exe train_model.py
+.\.venv\Scripts\python.exe -m unittest -v test_app.py
 ```
 
-The search compares 12 TF–IDF/logistic regression/naive Bayes configurations
-using five-fold stratified, post-grouped cross-validation. Duplicate normalized
-texts are connected to their post groups to prevent fold leakage. The vocabulary
-is fitted inside each fold. Selection uses macro F1 to give both classes equal
-weight. Test data never selects hyperparameters or thresholds. Selected settings
-are refitted on all 2,838 training rows. Retraining replaces the active artifact;
-the original is retained as `model/stress_model.original.joblib`.
+Training compares 12 configurations. Each gets five turns learning from four parts of the dataset and predicting labels for the fifth. Passages from the same post and exact duplicates stay together. The script picks the configuration with the highest macro-F1 (a score that gives both labels equal weight), then trains it on all 2,838 passages.
+
+**Embedding experiment (optional).** This command compares six configurations on CPU and downloads Dreaddit and the frozen MiniLM encoder on first use. It writes the results to `data/runs/embedding.json`.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-experiment.txt
+.\.venv\Scripts\python.exe experiment.py
+```
+
+Add `--stacking` to the experiment command to try a model that learns how to combine two predictions for the same passage. It saves the comparison with the original word-based model to `data/runs/stacking.json`.
 
 ## Audit results
 
-Full metrics and confusion matrices: `model/metrics.json`.
-
-| Official test set (715 rows) | Original NB | Selected logistic regression |
+| Official test set (715 passages) | Original naive Bayes | Flask logistic regression |
 | --- | ---: | ---: |
 | Accuracy | 71.89% | 72.31% |
-| Macro F1 | 0.7113 | 0.7217 |
+| Macro-F1 | 0.7113 | 0.7217 |
 | Stress precision | 68.18% | 71.54% |
 | Stress recall | 85.37% | 76.96% |
 | Non-stress recall | 57.51% | 67.34% |
 
-This is a small observed improvement in balanced performance, with reduced stress
-recall. It is not evidence of statistical significance. The selected CV macro F1
-is 0.7595. Three normalized test texts also occur in training; excluding them
-gives 712 test rows and macro F1 of 0.7127 (original) versus 0.7232 (selected).
-The original notebook already evaluated the test set, so future experiments
-should use a fresh external evaluation set before claiming generalization gains.
+Logistic regression improved macro-F1 and missed more Stress passages. Three test passages also appeared in training. Excluding them gives macro-F1 of 0.7127 for naive Bayes and 0.7232 for logistic regression. [Full metrics and confusion matrices](model/metrics.json)
 
-The original artifact was saved with scikit-learn 1.6.1 while the installed
-environment is 1.9.1. The replacement was trained in the pinned current
-environment. Load only trusted joblib files. The app does not persist submitted
-text, but server infrastructure may have its own logging policies.
-
-UI verification: Flask rendering and request tests are provided. Automated
-browser visual inspection was unavailable in this environment.
+In a separate experiment on the `assistance` community, readers had labeled 105 passages Stress. The TF–IDF bigram model found 78 of those passages and raised 51 false alarms. Averaging its score with the MiniLM model’s score found **86 of 105** and raised **40 false alarms**. Stacking found **75** and raised **23 false alarms**. The team has yet to check these results on an independent dataset. [Embedding experiment report (Vietnamese)](docs/EMBEDDING.md)
