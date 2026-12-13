@@ -8,6 +8,12 @@ class AppTests(unittest.TestCase):
     def setUp(self):
         self.client = web.app.test_client()
 
+    def test_static_assets(self):
+        for path in ['/static/css/style.css', '/static/js/app.js']:
+            response = self.client.get(path)
+            self.assertEqual(response.status_code, 200)
+            response.close()
+
     def test_initial_page(self):
         response = self.client.get('/')
         self.assertEqual(response.status_code, 200)
@@ -29,7 +35,7 @@ class AppTests(unittest.TestCase):
         self.assertNotIn(b'<script>alert(1)</script>', response.data)
 
     def test_unavailable_model(self):
-        with patch.object(web, 'model', None):
+        with patch.dict(web.app.config, {'STRESS_MODEL': None}):
             response = self.client.post('/', data={'text': 'A difficult day'})
         self.assertIn(b'temporarily unavailable', response.data)
 
@@ -40,7 +46,7 @@ class AppTests(unittest.TestCase):
                 return [1]
             def predict_proba(self, texts):
                 return [[0.8, 0.2]]
-        with patch.object(web, 'model', ReversedClasses()):
+        with patch.dict(web.app.config, {'STRESS_MODEL': ReversedClasses()}):
             response = self.client.post('/', data={'text': 'A difficult day'})
         self.assertIn(b'aria-valuenow="80.0"', response.data)
 

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Explore stress-related language with a text classification model.">
+<title>Still — a moment to check in</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header><div class="brand">still<span>●</span></div><span class="tag">Text-based stress exploration</span></header>
+<main>
+<section class="intro"><div><span class="eyebrow">A little space for your thoughts</span><h1>Pause. Reflect.<br>Check in with yourself.</h1></div><p>Put what’s on your mind into words. Explore the language in your text with a machine learning model.</p></section>
+<div class="workspace">
+<section class="card"><div class="card-head"><span class="eyebrow"><span class="step">01</span>Your check-in</span><span class="small">English text</span></div>
+<form method="POST" id="checkin"><label for="text">What’s on your mind?</label><p id="text-hint" class="hint">A few sentences give the model more context than a word or two.</p>
+<textarea id="text" name="text" maxlength="5000" required aria-describedby="text-hint counter{% if error %} error{% endif %}" {% if error %}aria-invalid="true"{% endif %} placeholder="How has your day been? What has felt easy, or a little overwhelming?">{{ text }}</textarea>
+<div class="input-meta"><span class="small">Take your time.</span><span class="small" id="counter" aria-live="off">{{ text|length }} / 5,000</span></div>
+{% if error %}<p class="error" id="error" role="alert">{{ error }}</p>{% endif %}
+<div class="actions"><button type="submit" class="primary" id="submit">Explore my text <span aria-hidden="true">↗</span></button><button type="button" class="secondary" id="clear">Clear</button></div>
+</form></section>
+<section class="card result-card" aria-labelledby="result-heading" aria-live="polite"><div class="card-head"><span class="eyebrow"><span class="step">02</span>Your reflection</span><span class="small">Model output</span></div>
+{% if result %}
+<div><h2 id="result-heading" class="result-title">{{ result.label }}</h2><p class="result-note">This classification describes patterns in your words. It cannot determine how you feel.</p>
+{% if result.stress_probability is not none %}<div class="score">{{ '%.1f'|format(result.stress_probability) }}<span style="font-size:24px">%</span></div><p class="small">Model probability for the stress-related class</p><div class="meter" role="meter" aria-label="Model probability for stress-related class" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ result.stress_probability }}"><span style="width:{{ result.stress_probability }}%"></span></div><div class="scale"><span>0%</span><span>100%</span></div><p class="result-note">This is a model estimate, not a measured stress level or a clinical probability.</p>{% else %}<p class="result-note">This model does not provide probability estimates.</p>{% endif %}</div>
+{% else %}<div class="empty"><div class="orb" aria-hidden="true"></div><h2 id="result-heading">Start with a few words.</h2><p>Your result will appear here after you share and analyze your text.</p></div>{% endif %}
+</section></div>
+<section class="notes" aria-label="About this tool"><div><h3>Language, with context</h3><p>Trained on English Reddit posts. Short messages and other writing styles may produce unreliable results.</p></div><div><h3>Room for uncertainty</h3><p>A prediction can be wrong. Fewer stress-related signals do not rule out stress.</p></div><div><h3>A tool for exploration</h3><p>This demo does not provide a medical or psychological diagnosis.</p></div></section>
+<footer><span>Still · Human Stress Prediction</span><span>A moment of reflection, powered by machine learning.</span></footer>
+</main>
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body></html>
